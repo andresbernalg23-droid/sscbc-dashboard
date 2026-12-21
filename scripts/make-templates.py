@@ -4,7 +4,7 @@ Uso: python3 scripts/make-templates.py tijuana.pptx mexicali.pptx
 Salida: plantillas/cecoe-tijuana.pptx y plantillas/cecoe-mexicali.pptx
 """
 import io, os, re, sys, zipfile
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # índice de <a:t> en slide2.xml -> (texto esperado, texto nuevo)
@@ -22,7 +22,11 @@ def placeholder(cx, cy):
     w = 600; h = round(w * cy / cx)
     im = Image.new("RGB", (w, h), (226, 232, 240))
     d = ImageDraw.Draw(im)
-    d.text((w // 2, h // 2), "Sin fotografía", fill=(100, 116, 139), anchor="mm")
+    try:
+        f = ImageFont.truetype("DejaVuSans-Bold.ttf", w // 13)
+    except OSError:
+        f = ImageFont.load_default(size=w // 13)
+    d.text((w // 2, h // 2), "Sin fotografía", fill=(100, 116, 139), font=f, anchor="mm")
     b = io.BytesIO(); im.save(b, "JPEG", quality=80); return b.getvalue()
 
 
